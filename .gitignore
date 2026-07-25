@@ -31,18 +31,6 @@ wandb/
 code/data/safety_weights/*.p
 models/
 
-# LaTeX build
-paper/*.aux
-paper/*.bbl
-paper/*.blg
-paper/*.log
-paper/*.out
-paper/*.toc
-paper/*.synctex.gz
-paper/*.fdb_latexmk
-paper/*.fls
-paper/main.pdf
-paper/supplement.pdf
 
 # Local only
 _local_artifacts/
