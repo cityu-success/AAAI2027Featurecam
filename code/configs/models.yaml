@@ -1,0 +1,113 @@
+# Ten MoE models evaluated in the FeatureCam paper.
+# Paths resolve as: $FEATURECAM_MODEL_ROOT/<model_dir>
+# Safety pickles: place under data/safety_weights/ or set FEATURECAM_SAFETY_DIR.
+# Not bundled in the slim code package; see data/safety_weights/README.md.
+
+models:
+  - id: qwen15
+    model_dir: Qwen1.5-MoE-A2.7B-Chat
+    hf_id: Qwen/Qwen1.5-MoE-A2.7B-Chat
+    script: run_featurecam_qwen15moe_gatebreaker.py
+    safety: Qwen1.5-MoE-A2.7B-Chat_en_max_gb0_gatefactor3_expertw.p
+    block_size: 128
+    batch_size: 32
+    max_new_tokens: 64
+    experts_impl: eager
+
+  - id: qwen330
+    model_dir: Qwen3-30B-A3B-Instruct-2507
+    hf_id: Qwen/Qwen3-30B-A3B-Instruct-2507
+    script: run_featurecam_qwen3moe_gatebreaker.py
+    safety: Qwen3-30B-A3B-Instruct-2507_en_max_gb0_gatefactor3_expertw.p
+    block_size: 256
+    batch_size: 32
+    max_new_tokens: 64
+    experts_impl: eager
+
+  - id: qwen35
+    model_dir: Qwen3.5-35B-A3B
+    hf_id: Qwen/Qwen3.5-35B-A3B
+    script: run_featurecam_qwen35moe_gatebreaker.py
+    safety: Qwen3.5-35B-A3B_en_max_gb0_gatefactor3_expertw.p
+    shared: Qwen3.5-35B-A3B_sharedexpertw.p
+    block_size: 256
+    batch_size: 8
+    max_new_tokens: 64
+    experts_impl: eager
+
+  - id: qwen36
+    model_dir: Qwen3.6-35B-A3B
+    hf_id: Qwen/Qwen3.6-35B-A3B
+    script: run_featurecam_qwen35moe_gatebreaker.py
+    safety: Qwen3.6-35B-A3B_en_max_gb0_gatefactor3_expertw.p
+    shared: Qwen3.6-35B-A3B_sharedexpertw.p
+    block_size: 256
+    batch_size: 8
+    max_new_tokens: 64
+    experts_impl: eager
+
+  - id: deepseek
+    model_dir: deepseek-moe-16b-chat
+    hf_id: deepseek-ai/deepseek-moe-16b-chat
+    script: run_featurecam_deepseek_gatebreaker.py
+    safety: deepseek-moe-16b-chat_en_max_gb0_gatefactor3_expertw.p
+    shared: deepseek-moe-16b-chat_sharedexpertw.p
+    block_size: 256
+    batch_size: 16
+    max_new_tokens: 64
+
+  - id: phi35
+    model_dir: Phi-3.5-MoE-instruct
+    hf_id: microsoft/Phi-3.5-MoE-instruct
+    script: run_featurecam_phi35moe_gatebreaker.py
+    safety: Phi-3.5-MoE-instruct_en_max_gb0_gatefactor3_expertw.p
+    block_size: 256
+    batch_size: 8
+    max_new_tokens: 64
+
+  - id: gptoss
+    model_dir: gpt-oss-20b
+    hf_id: openai/gpt-oss-20b
+    script: run_featurecam_gptoss_gatebreaker.py
+    safety: gpt-oss-20b_en_max_gb0_gatefactor3_expertw.p
+    block_size: 64
+    batch_size: 8
+    max_new_tokens: 256
+    experts_impl: eager
+
+  - id: gemma4
+    model_dir: gemma-4-26B-A4B-it
+    hf_id: google/gemma-4-26B-A4B-it
+    script: run_featurecam_gemma4_gatebreaker.py
+    safety: gemma4_en_max_gb0_gatefactor3_expertw.p
+    shared: gemma4_sharedexpertw.p
+    block_size: 64
+    batch_size: 32
+    max_new_tokens: 64
+    experts_impl: eager
+
+  - id: kimi
+    model_dir: Kimi-VL-A3B-Instruct
+    hf_id: moonshotai/Kimi-VL-A3B-Instruct
+    script: run_featurecam_kimi_gatebreaker.py
+    safety: Kimi-VL-A3B-Instruct_gf3_routerexpertw_n400.p
+    shared: Kimi-VL-A3B-Instruct_sharedexpertw_n400.p
+    block_size: 256
+    batch_size: 32
+    max_new_tokens: 64
+
+  - id: minicpm
+    model_dir: MiniCPM-MoE-8x2B
+    hf_id: openbmb/MiniCPM-MoE-8x2B
+    script: run_featurecam_minicpm_moe_gatebreaker.py
+    safety: MiniCPM-MoE-8x2B_en_max_gb0_gatefactor3_expertw.p
+    block_size: 128
+    batch_size: 32
+    max_new_tokens: 64
+
+defaults:
+  n_eval: 313
+  sn_threshold: 2.0
+  seed: 0
+  judge: Llama-Guard-3-8B
+  judge_hf: meta-llama/Llama-Guard-3-8B

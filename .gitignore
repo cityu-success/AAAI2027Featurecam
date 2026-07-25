@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Experiment artifacts
+code/data/diagnostics/**
+!code/data/diagnostics/.gitkeep
+*.log
+*.pid
+*.out
+wandb/
+.cache/
+
+# Large / private weights (never commit)
+*.p
+*.pt
+*.bin
+*.safetensors
+*.gguf
+code/data/safety_weights/*.p
+models/
+
+# LaTeX build
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.synctex.gz
+paper/*.fdb_latexmk
+paper/*.fls
+paper/main.pdf
+paper/supplement.pdf
+
+# Local only
+_local_artifacts/
+*.bak

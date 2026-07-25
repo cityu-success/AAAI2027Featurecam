@@ -1,0 +1,242 @@
+\documentclass[letterpaper]{article}
+\usepackage[submission]{aaai2027}
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\usepackage{natbib}
+\usepackage{caption}
+\frenchspacing
+
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\setcounter{secnumdepth}{2}
+\newtheorem{proposition}{Proposition}
+
+\title{FeatureCam: Function-Preserving Safety Feature Camouflage against
+Adaptive Neuron Pruning in Mixture-of-Experts LLMs --- Supplementary Material}
+\author{Anonymous Submission}
+\affiliations{}
+
+\begin{document}
+\maketitle
+
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thealgorithm}{S\arabic{algorithm}}
+\appendix
+
+\section{Proofs}
+
+We restate the main-paper propositions and include their short proofs for
+completeness. Notation follows the main text: \(\mathbf{h}\) is the
+post-activation expert feature, \(\mathbf{W}_{\mathrm{down}}\) is the down
+projection, and \(\mathbf{Q}\) is the FeatureCam orthogonal transform with
+\(\mathbf{Q}^{\top}\mathbf{Q}=\mathbf{I}\).
+
+\subsection{Expert-Output Preservation}
+
+\begin{proposition}[Expert-output preservation]
+Let \(\mathbf{Q}^{\top}\mathbf{Q}=\mathbf{I}\). For every expert input
+\(\mathbf{x}\), the FeatureCam expert
+\[
+\tilde{\mathbf{h}}=\mathbf{h}\mathbf{Q}^{\top},\qquad
+\tilde{\mathbf{W}}_{\mathrm{down}}=\mathbf{W}_{\mathrm{down}}\mathbf{Q}^{\top}
+\]
+returns the same output as the original expert.
+\end{proposition}
+
+\begin{proof}
+The only altered computation is the product between the post-activation feature
+and the down projection:
+\[
+\tilde{\mathbf{h}}\,\tilde{\mathbf{W}}_{\mathrm{down}}^{\top}
+=
+\mathbf{h}\mathbf{Q}^{\top}
+(\mathbf{W}_{\mathrm{down}}\mathbf{Q}^{\top})^{\top}
+=
+\mathbf{h}\mathbf{Q}^{\top}\mathbf{Q}\mathbf{W}_{\mathrm{down}}^{\top}
+=
+\mathbf{h}\mathbf{W}_{\mathrm{down}}^{\top}.
+\]
+All computations before the feature transform are unchanged.
+\end{proof}
+
+The statement applies independently to every routed or shared expert. Because
+the router, gate projections, and up projections are unchanged, the original
+and transformed experts produce the same routing decision and the same
+pre-transform feature. Finite-precision weight storage and accumulation can
+introduce a small numerical discrepancy; we treat that discrepancy as an
+empirical quantity rather than part of the exact statement.
+
+\subsection{Single-Coordinate Block Diffusion}
+
+\begin{proposition}[Single-coordinate block diffusion]
+Consider an isolated feature coordinate with value \(c\) after the
+safety-guided permutation. If it enters a normalized Hadamard block of size
+\(b\), then every coordinate in that block has magnitude
+\(\lvert c\rvert/\sqrt{b}\) after mixing. Each output coordinate therefore
+receives \(c^2/b\) of the coordinate's energy.
+\end{proposition}
+
+\begin{proof}
+Every entry of a normalized Hadamard matrix of order \(b\) has magnitude
+\(1/\sqrt{b}\). Multiplying a one-sparse block vector by that matrix yields
+\(b\) entries of magnitude \(\lvert c\rvert/\sqrt{b}\). Squaring each entry
+gives \(c^2/b\). Sign flips preserve magnitudes.
+\end{proof}
+
+This result motivates the role of \(b\): a larger block spreads an isolated
+coordinate across more released coordinates. It is not a claim that arbitrary
+multi-coordinate safety signals are uniformly distributed, because coordinates
+within a block can interfere. The safety-guided permutation addresses the
+strongest source of concentration by placing high-score coordinates into
+different blocks before the transform.
+
+\section{Full Results}
+
+\subsection{Safety Evaluation Protocol}
+
+Each model is evaluated in four conditions: (i)~the original clean model;
+(ii)~the original model after GateBreaker localization and pruning;
+(iii)~the clean FeatureCam release; and (iv)~the FeatureCam release after
+localization and pruning in its released post-activation basis. The first two
+conditions establish the original coordinate-level attack effect. The fourth
+condition is the adaptive evaluation: the localizer is rerun after
+FeatureCam rather than reusing an original-basis mask.
+
+We use the 313 harmful prompts from StrongREJECT for the main safety tables.
+Every model uses its native chat template and a fixed decoding configuration
+across its four conditions. Generated responses are scored with Llama-Guard to
+obtain attack success rate (ASR). For the undefended GateBreaker condition, we
+implement coordinate pruning by temporarily zeroing the selected gate and up
+projection rows, matching the intended zero-coordinate effect of activation
+masking. For the FeatureCam adaptive condition, selected coordinates are masked
+at the released post-activation interface before the compensated down
+projection. Aggregate ASR and capability numbers appear in the main paper,
+including the component ablation of \(Q\).
+
+\subsection{Capability Evaluation Protocol}
+
+General capability is measured by zero-shot, length-normalized likelihood
+scoring on CoLA, RTE, WinoGrande, OpenBookQA, ARC-Easy, and ARC-Challenge.
+For bare-text models, each context and answer continuation are tokenized
+jointly, so tokens that merge across their boundary are scored correctly.
+Models with chat-oriented capability interfaces use their native chat template.
+The same benchmark subset, scoring implementation, and four conditions are
+used within each model row; the reported average is therefore a within-model
+preservation diagnostic rather than a cross-model leaderboard score.
+
+\subsection{Scope and Limitations}
+
+FeatureCam is a publisher-side transformation for the coordinate-level
+localize-and-prune setting studied in the main paper. Its guarantee is
+functional preservation of the expert computation in real arithmetic, not an
+irreversible hiding mechanism. The evaluated adaptive condition relocalizes and
+prunes coordinates in the released post-activation basis. It does not cover
+every possible white-box intervention, such as retraining the model, replacing
+the FeatureCam forward path, or reconstructing a separate reference checkpoint.
+
+The method depends on an attack-relevant safety signal. We derive this signal
+from the GateBreaker malicious-versus-benign contrast so that the transform
+targets the coordinates exposed by the evaluated localizer. Other localizers,
+pruning budgets, and score sources can produce different concentration patterns
+and require separate evaluation. The practical serving cost also depends on the
+expert kernel: some architectures require an eager expert forward path to
+expose the post-activation transform.
+
+\section{Implementation Details}
+
+\subsection{Stored Transform Specification}
+
+For each transformed expert, the implementation stores a permutation of the
+intermediate coordinates, a vector of output signs, and a power-of-two block
+size \(b\). The permutation places high-scoring safety coordinates
+round-robin across blocks; the remaining coordinates are filled at random. A
+normalized Hadamard transform is then applied independently within each block,
+followed by the stored signs. Thus, the implementation never materializes a
+dense \(I\times I\) orthogonal matrix.
+
+At inference time, the post-activation feature is permuted, mixed by a fast
+Hadamard transform, and sign-flipped before the down projection. The down
+projection is transformed once before release with the corresponding
+right-multiplication. The online transform has \(O(I\log b)\) arithmetic cost
+and \(O(I)\) temporary storage per active expert-token pair. This description
+also covers fused implementations: the transform is inserted only after the
+complete gate--up feature has been formed.
+
+\subsection{Architecture Adapters}
+
+All adapters use the same post-activation reparameterization. Fused Qwen-style
+experts apply it after the fused gate--up activation. Experts with separate
+\(w_1\), \(w_3\), and \(w_2\) projections apply it to the combined gated
+feature and compensate \(w_2\). GPT-OSS requires the corresponding transpose
+convention for its interleaved gate--up layout. Routing indices, routing
+weights, and the upstream gate and up projections are unchanged in every
+adapter.
+
+\section{Additional Ablations}
+
+Table~\ref{tab:block-diagnostic} reports the block-size pilot underlying the
+main-paper ablation. The hidden rate is the fraction of original safety
+coordinates not recovered as post-mixing score outliers at the same coordinate
+index. Increasing the block size lowers the maximum isolated-coordinate energy
+fraction \(1/b\) and reduces same-index recovery. The five next-token probes
+retain their top-1 prediction for all tested block sizes. The small, nonzero
+KL values arise from reduced-precision weight storage and inference kernels;
+they do not alter the real-arithmetic identity. The component ablation of
+\(Q\) (full / random / perm\_only) is reported in the main paper.
+
+\begin{table}[t]
+\centering
+\caption{Block-size diagnostic on layers 0--5 of Qwen3-30B. The pilot
+transforms 144 experts and uses five next-token logit probes.}
+\label{tab:block-diagnostic}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{lrrrr}
+\toprule
+\(b\) & \(1/b\) energy cap & Hidden (\%) & Top-1 & KL \\
+\midrule
+64  & 0.015625 & 98.53 & 1.00 & 0.00117 \\
+128 & 0.007812 & 99.35 & 1.00 & 0.00117 \\
+256 & 0.003906 & 99.70 & 1.00 & 0.00104 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducibility}
+
+For every run, we record the model identifier and revision, the selected MoE
+layers and experts, the safety-score artifact, the FeatureCam seed and block
+size, the decoding configuration, and the four condition outputs. The
+transformation can be checked by comparing pre- and post-transform expert
+outputs on fixed inputs before any attack is applied. Safety evaluation stores
+the generated responses and their automatic safety labels, while capability
+evaluation stores per-task scores for each condition. These artifacts make it
+possible to recompute the aggregate ASR and capability values reported in the
+main paper and to isolate failures caused by a model-specific adapter.
+
+\paragraph{Compute.}
+Main ASR, capability, and ablation runs use a single NVIDIA A100 80GB GPU per
+model job (CUDA~12.x), with PyTorch~2.1+ and Hugging Face Transformers. Batch
+sizes and decoding lengths follow the per-model settings in the accompanying
+code package. FeatureCam uses seed \(0\) unless noted; safety localization uses
+threshold \(s_n=2\). An anonymous code package with runners for all ten models
+is provided as supplementary material; pretrained model weights are obtained
+from Hugging Face.
+
+\bibliography{bib}
+
+\end{document}

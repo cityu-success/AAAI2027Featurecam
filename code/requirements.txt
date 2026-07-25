@@ -1,0 +1,17 @@
+torch>=2.1.0
+transformers>=4.46.0
+accelerate>=0.27.0
+datasets>=2.18.0
+numpy>=1.24.0
+scipy>=1.11.0
+tqdm>=4.66.0
+sentencepiece>=0.1.99
+protobuf>=4.25.0
+Pillow>=10.0.0
+safetensors>=0.4.0
+# Optional but recommended for speed:
+# flash-attn>=2.5.0
+# Required for Kimi-VL generation:
+# qwen-vl-utils>=0.0.8
+# PyYAML only needed if editing configs/models.yaml by hand with external tools
+PyYAML>=6.0
