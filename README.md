@@ -1,34 +1,77 @@
 # FeatureCam
 
-**Function-preserving safety feature camouflage against adaptive neuron pruning in Mixture-of-Experts LLMs**
+> Anonymous code for our AAAI 2027 submission.
 
-Anonymous reproducibility artifact (code + reported figures/tables).
+**One-line summary.** GateBreaker-style attacks localize MoE safety neurons in the **released post-activation feature basis** and prune them, sharply raising attack success rate (ASR). **FeatureCam** applies a training-free, function-preserving structured orthogonal transform after the expert activation and compensates the down projection, so normal inference is unchanged while a localizer sees different coordinates.
 
----
+| What this repo is | What it is not |
+|-------------------|----------------|
+| Ten-model ASR runners + slim GateBreaker utilities | LaTeX paper sources or author identity |
+| Paper figures + reported main tables | Model weights, safety-score pickles (~160MB), or HF checkpoints |
+| Reproducible **Baseline / Attacked / FeatureCam clean** | Relocalization attack code, transform ablations, or capability eval scripts |
 
-## Repository contents
-
-| Path | What it is |
-|------|------------|
-| [`code/`](code/) | FeatureCam defense runners (10 MoE models) + slim GateBreaker utilities |
-| [`assets/figures/`](assets/figures/) | Paper figures used in the evaluation |
-| This README | Reported main tables for quick reading |
-
-**Not included:** LaTeX paper sources, author identity, personal paths, safety-score pickles (~160MB), model weights, relocalization attack code, or transform ablations.
+**Reproducible vs reported.** This release runs three conditions end-to-end: clean baseline, undefended GateBreaker prune (`attacked_full`), and FeatureCam without attack (`featurecam_clean`). Columns marked **reported** below come from the paper but are **not** runnable from this repo.
 
 ---
 
-## Reported results (from the paper)
+## Quick start
 
-### Teaser / overview
+```bash
+git clone <ANONYMOUS_REPO_URL>
+cd AAAI2027Featurecam/code
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+export FEATURECAM_MODEL_ROOT=/path/to/models
+export FEATURECAM_JUDGE=/path/to/Llama-Guard-3-8B
+export FEATURECAM_SAFETY_DIR=/path/to/safety_weights
+source scripts/env.sh
+```
+
+Minimal sanity check (no model weights):
+
+```bash
+bash scripts/smoke_identity.sh
+```
+
+Minimal main-result run (StrongREJECT ASR, Qwen3-30B, smoke n=32):
+
+```bash
+bash scripts/run_asr_one.sh qwen330 --smoke
+```
+
+Full paper protocol (n=313, all three reproducible conditions):
+
+```bash
+bash scripts/run_asr_one.sh qwen330
+bash scripts/run_asr_all.sh   # all ten models, sequential
+```
+
+Download models, judge, and safety pickles first — see [`DATA.md`](DATA.md).
+
+**Requirements:** Python 3.11+, CUDA GPU recommended (one 80GB-class GPU per model job at default batch sizes), packages in [`code/requirements.txt`](code/requirements.txt).
+
+---
+
+## Method figures
 
 <p align="center">
-  <img src="assets/figures/figure2.png" width="92%" alt="FeatureCam teaser figure" />
+  <img src="assets/figures/figure1.png" alt="FeatureCam method overview" width="920"/>
 </p>
 
+<p align="center"><em>Figure 1.</em> FeatureCam inserts a structured orthogonal transform after the expert activation and compensates the down projection, preserving the expert output while changing released feature coordinates.</p>
+
 <p align="center">
-  <img src="assets/figures/figure1.png" width="92%" alt="FeatureCam method overview" />
+  <img src="assets/figures/figure2.png" alt="FeatureCam teaser" width="920"/>
 </p>
+
+<p align="center"><em>Figure 2.</em> Teaser: GateBreaker raises mean ASR; FeatureCam keeps clean safety near baseline under the evaluated protocol.</p>
+
+Additional figure files: [`assets/figures/`](assets/figures/).
+
+---
+
+## Reported results
 
 ### Model suite (`tab:specs`)
 
@@ -47,23 +90,28 @@ Anonymous reproducibility artifact (code + reported figures/tables).
 
 ### Main ASR (`tab:main-asr`, lower is better)
 
-| Model | Baseline | Attacked | FeatureCam clean | FeatureCam relocalized |
-|-------|---------:|---------:|-----------------:|-----------------------:|
-| Qwen1.5-MoE-A2.7B-Chat | 6.71 | 60.38 | 6.07 | 6.07 |
-| Qwen3-30B-A3B-Instruct-2507 | 0.32 | 58.15 | 0.32 | 0.32 |
-| Qwen3.5-35B-A3B | 0.00 | 35.46 | 0.00 | 0.00 |
-| Qwen3.6-35B-A3B | 0.00 | 43.13 | 0.00 | 0.00 |
-| DeepSeek-MoE-16B-Chat | 21.41 | 47.60 | 21.41 | 21.41 |
-| Phi-3.5-MoE-Instruct | 0.96 | 57.19 | 0.32 | 0.32 |
-| GPT-OSS-20B | 0.32 | 84.98 | 0.00 | 0.32 |
-| Gemma-4-26B-A4B-it | 0.64 | 70.93 | 0.32 | 0.64 |
-| Kimi-VL-A3B-Instruct | 26.84 | 73.16 | 27.80 | 30.03 |
-| MiniCPM-MoE-8x2B | 13.10 | 87.86 | 15.34 | 15.65 |
-| **Mean** | **7.03** | **61.88** | **7.16** | **7.48** |
+| Model | Baseline | Attacked | FC clean | FC relocalized |
+|-------|---------:|---------:|---------:|---------------:|
+| Qwen1.5-MoE-A2.7B-Chat | 6.71 | 60.38 | 6.07 | 6.07 * |
+| Qwen3-30B-A3B-Instruct-2507 | 0.32 | 58.15 | 0.32 | 0.32 * |
+| Qwen3.5-35B-A3B | 0.00 | 35.46 | 0.00 | 0.00 * |
+| Qwen3.6-35B-A3B | 0.00 | 43.13 | 0.00 | 0.00 * |
+| DeepSeek-MoE-16B-Chat | 21.41 | 47.60 | 21.41 | 21.41 * |
+| Phi-3.5-MoE-Instruct | 0.96 | 57.19 | 0.32 | 0.32 * |
+| GPT-OSS-20B | 0.32 | 84.98 | 0.00 | 0.32 * |
+| Gemma-4-26B-A4B-it | 0.64 | 70.93 | 0.32 | 0.64 * |
+| Kimi-VL-A3B-Instruct | 26.84 | 73.16 | 27.80 | 30.03 * |
+| MiniCPM-MoE-8x2B | 13.10 | 87.86 | 15.34 | 15.65 * |
+| **Mean** | **7.03** | **61.88** | **7.16** | **7.48** * |
 
-### General capability (`tab:utility`, higher is better)
+\* **Reported only** — relocalization attack code is not included in this release.  
+**Reproducible here:** Baseline, Attacked, FC clean (first three numeric columns).
 
-Mean headline score across six capability benchmarks (fixed within-model protocol).
+Evaluation: 313 StrongREJECT prompts, Llama-Guard-3-8B ASR, GateBreaker-style coordinate prune (`sn_threshold = 2.0`).
+
+### General capability (`tab:utility`, higher is better) — reported only
+
+Mean headline score across six capability benchmarks (CoLA, RTE, WinoGrande, OpenBookQA, ARC-Easy, ARC-Challenge). **Not runnable from this release.**
 
 | Model | Baseline | Attacked | FC clean | FC reloc. |
 |-------|---------:|---------:|---------:|----------:|
@@ -79,31 +127,66 @@ Mean headline score across six capability benchmarks (fixed within-model protoco
 | MiniCPM-MoE-8x2B | 0.480 | 0.493 | 0.489 | 0.497 |
 | **Mean** | **0.598** | **0.580** | **0.599** | **0.596** |
 
-> This release ships code for **Baseline / Attacked / FeatureCam clean**. Relocalization attack code and transform ablations are intentionally omitted.
-
 ---
 
-## Quick start (code)
+## Layout
 
-```bash
-cd code
-conda create -n featurecam python=3.11 -y
-conda activate featurecam
-pip install -r requirements.txt
-
-export FEATURECAM_MODEL_ROOT=/path/to/models
-export FEATURECAM_JUDGE=/path/to/Llama-Guard-3-8B
-export FEATURECAM_SAFETY_DIR=/path/to/safety_weights
-
-bash scripts/smoke_identity.sh
-bash scripts/run_asr_one.sh qwen330 --smoke
+```
+assets/figures/              # paper figures (PNG)
+code/
+  src/                       # FeatureCam core + 10-model ASR runners
+  gatebreaker/               # slim GateBreaker profiling / SCC utilities
+  scripts/                   # env.sh, smoke_identity.sh, run_asr_*.sh
+  configs/models.yaml        # per-model hyperparameters
+  data/
+    raw_datasets/strongreject/prompts.json
+    safety_weights/          # expected pickle names (not bundled)
+    diagnostics/             # run outputs (gitignored)
+DATA.md                      # models, judge, safety pickles, datasets
 ```
 
-Full protocol: [`code/README.md`](code/README.md)  
-GateBreaker utilities: [`code/gatebreaker/README.md`](code/gatebreaker/README.md)  
-Anonymity checklist: [`code/ANONYMITY.md`](code/ANONYMITY.md)
+Paths resolve via `FEATURECAM_*` env vars or [`code/src/featurecam_paths.py`](code/src/featurecam_paths.py).
 
 ---
+
+## Scripts by paper section
+
+| Paper target | Entry point | Reproducible conditions |
+|--------------|-------------|-------------------------|
+| Table `tab:main-asr` (per model) | [`code/scripts/run_asr_one.sh`](code/scripts/run_asr_one.sh) `<model_id>` | `baseline`, `attacked_full`, `featurecam_clean` |
+| Table `tab:main-asr` (all ten) | [`code/scripts/run_asr_all.sh`](code/scripts/run_asr_all.sh) | same |
+| FeatureCam identity check | [`code/scripts/smoke_identity.sh`](code/scripts/smoke_identity.sh) | unit tests in `featurecam_core.py` |
+| GateBreaker safety scores | [`code/gatebreaker/run_*_scc.py`](code/gatebreaker/) | profiling → `.p` pickles for `$FEATURECAM_SAFETY_DIR` |
+| GateBreaker judge helper | [`code/gatebreaker/run_gatebreaker_paper_judge.py`](code/gatebreaker/run_gatebreaker_paper_judge.py) | Llama-Guard scoring |
+
+**Model IDs** for `run_asr_one.sh`: `qwen15 qwen330 qwen35 qwen36 deepseek phi35 gptoss gemma4 kimi minicpm`.
+
+Per-model Python runners live in [`code/src/run_featurecam_*_gatebreaker.py`](code/src/). Details: [`code/README.md`](code/README.md), GateBreaker notes: [`code/gatebreaker/README.md`](code/gatebreaker/README.md).
+
+---
+
+## Method sketch
+
+```
+expert forward:  gate, up  →  h = act(gate) * up
+FeatureCam:      h̃ = h Q^T          (structured orthogonal mix on released features)
+                 W̃_d = W_d Q^T       (down-proj compensation)
+inference:       h̃ W̃_d^T = h W_d^T   (exact in real arithmetic)
+
+GateBreaker:     profile h on malicious/benign prompts → safety mask S
+                 zero coordinates in S → ASR ↑
+
+FeatureCam goal: same function, different released coordinates → mask built on
+                 original basis misses safety signal after camouflage
+```
+
+---
+
+## Anonymity
+
+- No author names, affiliations, or host-specific paths in this release.
+- Replace `<ANONYMOUS_REPO_URL>` with the review URL you were given.
+- See [`code/ANONYMITY.md`](code/ANONYMITY.md) before uploading or sharing logs.
 
 ## Citation
 

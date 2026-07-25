@@ -2,10 +2,12 @@
 
 These files are **not** Hugging Face model weights. Each pickle is a
 `dict[str, float32 array]` of GateBreaker-style per-neuron safety scores
-used by the ASR / capability runners.
+used by the ASR runners.
 
 Place them here (or set `FEATURECAM_SAFETY_DIR` to another directory) before
 running `scripts/run_asr_*.sh`.
+
+Full download / recompute instructions: [`../../DATA.md`](../../DATA.md).
 
 ## Expected filenames
 
@@ -24,21 +26,9 @@ running `scripts/run_asr_*.sh`.
 
 ## How to obtain
 
-1. **Author-provided artifact (anonymous review).** Reviewers receive a separate
-   download link / supplementary archive named
-   `featurecam_safety_scores.zip` (~160MB) with exactly these filenames.
-   Unpack into this directory:
+1. **Author-provided artifact (anonymous review).** Unpack `featurecam_safety_scores.zip` (~160MB) into this directory (see [`DATA.md`](../../DATA.md)).
 
-   ```bash
-   unzip featurecam_safety_scores.zip -d data/safety_weights/
-   ```
-
-2. **Recompute.** Score = mean malicious activation − mean benign activation
-   (max-pooled pre-activation rows), following the GateBreaker localization
-   protocol cited in the paper (`sn_threshold = 2.0`). Export helpers for
-   MiniCPM / Gemma-4 / Qwen3.5 live under `src/export_*_safety_weights.py`
-   when included; other models use the same scoring definition with the
-   architecture-specific key layout documented in each ASR runner header.
+2. **Recompute.** Use the GateBreaker utilities in [`../../gatebreaker/`](../../gatebreaker/) (`run_*_scc.py`, etc.) following the scoring definition in the paper (`sn_threshold = 2.0`). Architecture-specific tensor key layouts are documented in the corresponding ASR runner under [`../../src/`](../../src/).
 
 ## Environment override
 

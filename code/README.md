@@ -3,14 +3,18 @@
 Training-free safety-neuron camouflage for Mixture-of-Experts (MoE) LLMs.
 
 This package reproduces the **ten-model** StrongREJECT / Llama-Guard ASR
-protocol for:
+protocol for three conditions:
 
 1. **Baseline** — clean model  
 2. **GateBreaker** — coordinate prune with original safety mask (`attacked_full`)  
 3. **FeatureCam** — function-preserving defense, clean inference (`featurecam_clean`)
 
+Relocalization attacks, transform ablations, and capability benchmarks are **reported in the paper only** (see repo-root [`../README.md`](../README.md)).
+
 > **Anonymity.** No author names, emails, affiliations, or home-directory paths.
 > Configure models via environment variables below.
+
+**Data setup:** [`../DATA.md`](../DATA.md) (models, judge, safety pickles).
 
 ---
 
@@ -45,13 +49,13 @@ code/
 ## Environment
 
 ```bash
-conda create -n featurecam python=3.11 -y
-conda activate featurecam
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 export FEATURECAM_MODEL_ROOT=/path/to/models
 export FEATURECAM_JUDGE=/path/to/Llama-Guard-3-8B
 export FEATURECAM_SAFETY_DIR=/path/to/safety_weights
+source scripts/env.sh
 ```
 
 | Role | Folder under `$FEATURECAM_MODEL_ROOT` | Example HF id |
@@ -74,10 +78,8 @@ Hardware: one 80GB-class GPU per model job is sufficient with the default batch 
 
 ## Safety score pickles
 
-Runners need GateBreaker-style per-neuron score pickles to **build** FeatureCam
-(safety-guided placement) and to apply the undefended prune mask. Filenames are
-listed in `data/safety_weights/README.md`. Place them under
-`$FEATURECAM_SAFETY_DIR` (or `data/safety_weights/`).
+Required before ASR runs. Filenames and download instructions:
+[`data/safety_weights/README.md`](data/safety_weights/README.md) and [`../DATA.md`](../DATA.md).
 
 Scores are **not** bundled in this slim archive.
 
@@ -89,17 +91,19 @@ Scores are **not** bundled in this slim archive.
 # No model weights needed
 bash scripts/smoke_identity.sh
 
-# One model (smoke)
-bash scripts/run_asr_one.sh qwen3 --smoke
+# One model (smoke, n=32)
+bash scripts/run_asr_one.sh qwen330 --smoke
 
 # Full StrongREJECT (n=313)
-bash scripts/run_asr_one.sh qwen3
+bash scripts/run_asr_one.sh qwen330
 
 # All ten models
 bash scripts/run_asr_all.sh
 ```
 
-Outputs go to `data/diagnostics/`.
+**Model IDs:** `qwen15 qwen330 qwen35 qwen36 deepseek phi35 gptoss gemma4 kimi minicpm`
+
+Outputs go to `data/diagnostics/` (or `$FEATURECAM_OUT`).
 
 Each runner evaluates three conditions by default:
 
