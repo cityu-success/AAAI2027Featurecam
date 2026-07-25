@@ -65,7 +65,7 @@ Download models, judge, and safety pickles first — see [`DATA.md`](DATA.md).
   <img src="assets/figures/figure2.png" alt="FeatureCam teaser" width="920"/>
 </p>
 
-<p align="center"><em>Figure 2.</em> Teaser: GateBreaker raises mean ASR; FeatureCam keeps clean safety near baseline under the evaluated protocol.</p>
+<p align="center"><em>Figure 2.</em> Teaser: GateBreaker raises mean ASR; FeatureCam keeps clean safety near baseline under the evaluated protocol. (<a href="assets/figures/figure2_full.png">full resolution</a>)</p>
 
 Additional figure files: [`assets/figures/`](assets/figures/).
 
