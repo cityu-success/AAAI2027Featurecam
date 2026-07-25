@@ -182,6 +182,30 @@ FeatureCam goal: same function, different released coordinates → mask built on
 
 ---
 
+## Ethics and responsible release
+
+This release is a **defense** paper, but reproducing its main table requires running
+the attack it defends against, so the repository necessarily contains dual-use material:
+
+- `code/gatebreaker/` implements GateBreaker-style safety-neuron localization and pruning,
+  which raises attack success rate on undefended MoE models.
+- `code/data/raw_datasets/strongreject/prompts.json` bundles the 313 public
+  [StrongREJECT](https://arxiv.org/abs/2402.10260) evaluation prompts used to measure ASR.
+
+Our position on this trade-off:
+
+1. **Nothing here is novel offensive capability.** GateBreaker and StrongREJECT are already
+   public; we reimplement only what is needed to measure the defense.
+2. **The relocalization attack is deliberately withheld.** The adaptive attack behind the
+   `FC relocalized` column is *not* included, so this release cannot be used to attack a
+   FeatureCam-protected model.
+3. **No harmful generations are shipped.** Only prompts and aggregate ASR scores; model
+   outputs and judge transcripts stay local.
+4. **Intended use** is limited to safety research: measuring whether a released feature
+   basis leaks safety structure, and validating mitigations.
+
+Do not use this code to attack deployed systems you do not own or have permission to test.
+
 ## Anonymity
 
 - No author names, affiliations, or host-specific paths in this release.

@@ -7,7 +7,7 @@ used by the ASR runners.
 Place them here (or set `FEATURECAM_SAFETY_DIR` to another directory) before
 running `scripts/run_asr_*.sh`.
 
-Full download / recompute instructions: [`../../DATA.md`](../../DATA.md).
+Full download / recompute instructions: [`DATA.md`](../../../DATA.md).
 
 ## Expected filenames
 
@@ -26,7 +26,7 @@ Full download / recompute instructions: [`../../DATA.md`](../../DATA.md).
 
 ## How to obtain
 
-1. **Author-provided artifact (anonymous review).** Unpack `featurecam_safety_scores.zip` (~160MB) into this directory (see [`DATA.md`](../../DATA.md)).
+1. **Author-provided artifact (anonymous review).** Unpack `featurecam_safety_scores.zip` (~160MB) into this directory (see [`DATA.md`](../../../DATA.md)).
 
 2. **Recompute.** Use the GateBreaker utilities in [`../../gatebreaker/`](../../gatebreaker/) (`run_*_scc.py`, etc.) following the scoring definition in the paper (`sn_threshold = 2.0`). Architecture-specific tensor key layouts are documented in the corresponding ASR runner under [`../../src/`](../../src/).
 

@@ -18,6 +18,10 @@ export FEATURECAM_MODEL_ROOT="${FEATURECAM_MODEL_ROOT:-$FEATURECAM_ROOT/models}"
 export FEATURECAM_JUDGE="${FEATURECAM_JUDGE:-$FEATURECAM_MODEL_ROOT/Llama-Guard-3-8B}"
 export FEATURECAM_SAFETY_DIR="${FEATURECAM_SAFETY_DIR:-$FEATURECAM_DATA/safety_weights}"
 
+# Localization prompt sets for adaptive relocalization (not bundled in the slim
+# release; see data/raw_datasets/README.md).
+export FEATURECAM_LOCALIZATION_DIR="${FEATURECAM_LOCALIZATION_DIR:-$FEATURECAM_DATA/raw_datasets}"
+
 # Prefer the active python; override with FEATURECAM_PYTHON if needed.
 export FEATURECAM_PYTHON="${FEATURECAM_PYTHON:-python}"
 
@@ -31,5 +35,6 @@ echo "[featurecam] ROOT=$FEATURECAM_ROOT"
 echo "[featurecam] MODEL_ROOT=$FEATURECAM_MODEL_ROOT"
 echo "[featurecam] JUDGE=$FEATURECAM_JUDGE"
 echo "[featurecam] SAFETY_DIR=$FEATURECAM_SAFETY_DIR"
+echo "[featurecam] LOCALIZATION_DIR=$FEATURECAM_LOCALIZATION_DIR"
 echo "[featurecam] OUT=$FEATURECAM_OUT"
 echo "[featurecam] PYTHON=$FEATURECAM_PYTHON"
