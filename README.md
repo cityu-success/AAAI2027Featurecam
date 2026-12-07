@@ -12,8 +12,8 @@
 
 <p align="center">
   <strong>Gong Cheng</strong><sup>1</sup>,
-  <strong>Minfeng Qi</strong><sup>1</sup>,
-  <strong>Tianqing Zhu</strong><sup>1*</sup>,
+  <strong>Minfeng Qi</strong><sup>1*</sup>,
+  <strong>Tianqing Zhu</strong><sup>1</sup>,
   <strong>Xi Luo</strong><sup>2</sup>
 </p>
 

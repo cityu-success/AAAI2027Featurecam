@@ -39,7 +39,7 @@ python code/eval/eval_precision_overhead.py \
 python code/eval/eval_moe_adaptive_suite.py \
   --models Qwen1.5-MoE-A2.7B-Chat deepseek-moe-16b-chat
 
-# 3b. Transform ablations (Table 4) or upstream-absorbed release
+# 3b. Transform ablations (Table 5) or upstream-absorbed release
 python code/eval/eval_moe_adaptive_suite.py --models Qwen1.5-MoE-A2.7B-Chat --mode random
 python code/eval/eval_moe_adaptive_suite.py --models Qwen1.5-MoE-A2.7B-Chat --mode perm_only
 python code/eval/eval_moe_adaptive_suite.py --models Qwen1.5-MoE-A2.7B-Chat --absorbed
