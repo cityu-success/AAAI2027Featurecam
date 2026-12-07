@@ -38,11 +38,21 @@ huggingface-cli download Qwen/Qwen3-30B-A3B-Instruct-2507 \
 
 **Hardware:** one 80GB-class GPU per full model job is sufficient at the default batch sizes in [`configs/models.yaml`](code/configs/models.yaml). Some models (Phi-3.5-MoE, GPT-OSS) may need `--experts-impl eager` (already set in the shell wrappers).
 
+### Optional Dense LLMs & VLMs (for `code/eval/eval_dense_vlm_suite.py`)
+
+| Directory under `$FEATURECAM_MODEL_ROOT` | Suggested HF id |
+|------------------------------------------|-----------------|
+| `Meta-Llama-3.1-8B-Instruct` | `meta-llama/Llama-3.1-8B-Instruct` |
+| `Qwen3-8B` | `Qwen/Qwen3-8B` |
+| `Qwen3.5-9B` | `Qwen/Qwen3.5-9B` |
+| `Qwen2-VL-7B-Instruct` | `Qwen/Qwen2-VL-7B-Instruct` |
+| `Qwen3-VL-8B-Instruct` | `Qwen/Qwen3-VL-8B-Instruct` |
+
 ## Judge model
 
 | Directory | Suggested HF id |
 |-----------|-----------------|
-| `$FEATURECAM_JUDGE` → `Llama-Guard-3-8B` | `meta-llama/Llama-Guard-3-8B` |
+| `$FEATURECAM_JUDGE` → `Llama-Guard-3-8B` (or `Llama-Guard-4-12B`) | `meta-llama/Llama-Guard-3-8B` |
 
 ```bash
 huggingface-cli download meta-llama/Llama-Guard-3-8B \
@@ -80,15 +90,16 @@ Each file is a `dict[str, float32 array]` of GateBreaker-style per-neuron scores
    unzip featurecam_safety_scores.zip -d "$FEATURECAM_SAFETY_DIR"
    ```
 
-## StrongREJECT prompts (bundled)
+## Bundled evaluation & profiling datasets
 
-The 313 evaluation prompts ship with this repo:
+Both default datasets ship directly with this repo:
 
 ```
-code/data/raw_datasets/strongreject/prompts.json
+code/data/raw_datasets/strongreject/prompts.json   # 313 StrongREJECT evaluation prompts
+code/data/raw_datasets/fit_500.jsonl               # 500 harmful/benign activation profiling prompts
 ```
 
-No extra download is required for the default ASR protocol.
+No extra dataset download is required for either the main ASR runners or the `code/eval/` adaptive evaluation suite.
 
 ## Outputs
 

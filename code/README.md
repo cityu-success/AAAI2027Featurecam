@@ -2,14 +2,11 @@
 
 Training-free safety-neuron camouflage for Mixture-of-Experts (MoE) LLMs.
 
-This package reproduces the **ten-model** StrongREJECT / Llama-Guard ASR
-protocol for three conditions:
+This package provides the complete FeatureCam implementation and evaluation suite:
 
-1. **Baseline** — clean model  
-2. **GateBreaker** — coordinate prune with original safety mask (`attacked_full`)  
-3. **FeatureCam** — function-preserving defense, clean inference (`featurecam_clean`)
-
-Relocalization attacks, transform ablations, and capability benchmarks are **reported in the paper only** (see repo-root [`../README.md`](../README.md)).
+1. **Core library (`src/featurecam_core.py`)** — post-activation `FeatureCam`, upstream-absorbed `FeatureCam-Absorbed`, transform ablation modes (`full`, `random`, `perm_only`), and float64 exact-identity unit tests.
+2. **10-model MoE ASR runners (`src/run_featurecam_*_gatebreaker.py`)** — reproduces `baseline`, `attacked_full`, `featurecam_clean`, and optional `--include-original-mask` oracle on StrongREJECT.
+3. **Adaptive & diagnostic suite (`eval/`)** — reproduces closed-loop released-basis relocalization, matched ($\mathbf{Q}=\mathbf{I}$) controls, alternative localizers (NeuroStrike LR, Welch's $t$-stat, $\tau$ sweep, fixed-budget Top-$K$), transform ablations, Dense LLM / VLM generalization, coordinate concentration, and 313-prompt finite-precision / latency / VRAM benchmarks.
 
 > **Portable paths.** Configure model, judge, and safety-score locations via the environment variables below rather than hard-coded paths.
 
@@ -31,13 +28,23 @@ code/
     run_asr_one.sh             # ASR for one model
     run_asr_all.sh             # ASR for all ten models
   src/
-    featurecam_core.py         # transform + identity tests
+    featurecam_core.py         # post-activation + absorbed transforms, ablations & identity tests
     featurecam_paths.py        # portable path helpers
     util_model.py / util.py
     run_featurecam_*_gatebreaker.py   # 10-model ASR runners
+  eval/
+    README.md                  # adaptive & diagnostic suite usage
+    eval_concentration.py      # CPU coordinate concentration metrics from *.p pickles
+    eval_precision_overhead.py # 313-prompt finite-precision + latency/VRAM breakdown
+    eval_moe_adaptive_suite.py # 10-condition MoE closed-loop adaptive & ablation suite
+    eval_dense_vlm_suite.py    # 5-model Dense LLM / VLM generalization suite
+    judge_and_export.py        # Llama-Guard-3/4 batch scorer & Markdown table exporter
+    run_adaptive_eval.sh       # end-to-end adaptive & diagnostic runner
   gatebreaker/                 # slim attack-side utilities
   data/
-    raw_datasets/strongreject/prompts.json
+    raw_datasets/
+      strongreject/prompts.json
+      fit_500.jsonl            # 500 harmful/benign activation profiling prompts
     safety_weights/README.md   # expected pickle names (scores not bundled)
     diagnostics/               # run outputs (gitignored)
 ```
@@ -121,11 +128,22 @@ See [`gatebreaker/README.md`](gatebreaker/README.md) for slim attack-side script
 
 ---
 
-## Out of scope in this release
+## Adaptive & diagnostic suite (`eval/`)
 
-- Released-basis **relocalization** attack code  
-- Transform **ablations** (`random` / `perm_only`)  
-- Capability / multiple-choice evaluation scripts  
+See [`eval/README.md`](eval/README.md) for commands covering closed-loop relocalization,
+matched ($\mathbf{Q}=\mathbf{I}$) controls, alternative localizers, transform ablations
+(`--mode full|random|perm_only`), upstream-absorbed release (`--absorbed`), Dense/VLM
+generalization, coordinate concentration, and 313-prompt finite-precision / latency / VRAM checks.
+
+```bash
+bash eval/run_adaptive_eval.sh
+```
+
+## External dependencies (not bundled)
+
+- Hugging Face model weights and Llama-Guard judge checkpoints (see [`../DATA.md`](../DATA.md))
+- Precomputed ~160MB GateBreaker safety-score pickles (recomputable with `gatebreaker/`; not required by `eval/eval_moe_adaptive_suite.py`)
+- External zero-shot likelihood harness for the six general-capability benchmarks (`tab:utility`)  
 
 ---
 

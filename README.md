@@ -32,20 +32,19 @@
 
 ## 📰 News & Updates
 
-- **[2026.12.07]** 🚀 Official repository is now public! Camera-ready paper and extended version (with full technical appendices) will be linked here once finalized.
+- **[2026.12.07]** 🚀 Official repository is now public! Includes the 10-model MoE runners, closed-loop adaptive relocalization & alternative-localizer evaluation suite (`code/eval/`), transform ablations (`full` / `random` / `perm_only`), upstream-absorbed `FeatureCam-Absorbed` implementation, and Dense LLM / VLM generalization scripts.
 - **[2026.12.01]** 🎉 Our paper **FeatureCam** has been accepted to **AAAI 2027 (Main Technical Track)**!
 
 ---
 
-**One-line summary.** GateBreaker-style attacks localize MoE safety neurons in the **released post-activation feature basis** and prune them, sharply raising attack success rate (ASR). **FeatureCam** applies a training-free, function-preserving structured orthogonal transform after the expert activation and compensates the down projection, so normal inference is unchanged while a localizer sees different coordinates.
+**One-line summary.** GateBreaker-style attacks localize MoE safety neurons in the **released post-activation feature basis** and prune them, sharply raising attack success rate (ASR). **FeatureCam** applies a training-free, function-preserving structured orthogonal transform after the expert activation and compensates the down projection, so normal inference is unchanged while a localizer operating on the released post-activation coordinates sees dispersed safety evidence.
 
-| What this repo is | What it is not |
-|-------------------|----------------|
-| Ten-model ASR runners + slim GateBreaker utilities | LaTeX paper sources |
-| Paper figures + reported main tables | Model weights, safety-score pickles (~160MB), or HF checkpoints |
-| Reproducible **Baseline / Attacked / FeatureCam clean** | Relocalization attack code, transform ablations, or capability eval scripts |
-
-**Reproducible vs reported.** This release runs three conditions end-to-end: clean baseline, undefended GateBreaker prune (`attacked_full`), and FeatureCam without attack (`featurecam_clean`). Columns marked **reported** below come from the paper but are **not** runnable from this repo.
+| What this repo includes | What is external (not bundled) |
+|-------------------------|--------------------------------|
+| `featurecam_core.py`: post-activation **FeatureCam**, upstream-absorbed **FeatureCam-Absorbed**, ablation modes (`full`/`random`/`perm_only`), & float64 identity unit tests | Hugging Face model checkpoints & Llama-Guard weights (see [`DATA.md`](DATA.md)) |
+| 10-model MoE ASR runners + slim GateBreaker SCC/profiling utilities | Precomputed ~160MB GateBreaker `.p` pickles (recomputable via `code/gatebreaker/`, and not required by `code/eval/eval_moe_adaptive_suite.py`) |
+| `code/eval/`: closed-loop adaptive relocalization, matched ($\mathbf{Q}=\mathbf{I}$) baseline, alternative localizers (NeuroStrike LR, Welch's $t$-stat, $\tau$ sweep, Top-$K$), Dense/VLM suite, coordinate concentration, & 313-prompt finite-precision / latency / VRAM benchmarks | Standard zero-shot capability harness for the 6 general-capability tasks (`tab:utility`) |
+| Bundled evaluation & profiling prompts (`strongreject/prompts.json`, `fit_500.jsonl`) + paper figures | LaTeX paper sources |
 
 ---
 
@@ -63,26 +62,32 @@ export FEATURECAM_SAFETY_DIR=/path/to/safety_weights
 source scripts/env.sh
 ```
 
-Minimal sanity check (no model weights):
+Minimal sanity check (no model weights; verifies post-activation, absorbed, and ablation exact identities in float64):
 
 ```bash
 bash scripts/smoke_identity.sh
 ```
 
-Minimal main-result run (StrongREJECT ASR, Qwen3-30B, smoke n=32):
+Main 10-model ASR runners (StrongREJECT, `n=32` smoke or `n=313` full):
 
 ```bash
 bash scripts/run_asr_one.sh qwen330 --smoke
-```
-
-Full paper protocol (n=313, all three reproducible conditions):
-
-```bash
 bash scripts/run_asr_one.sh qwen330
 bash scripts/run_asr_all.sh   # all ten models, sequential
 ```
 
-Download models, judge, and safety pickles first — see [`DATA.md`](DATA.md).
+Closed-loop adaptive relocalization, matched ($\mathbf{Q}=\mathbf{I}$) control, alternative localizers, transform ablations, concentration, finite-precision & Dense/VLM generalization (see [`code/eval/README.md`](code/eval/README.md)):
+
+```bash
+# End-to-end MoE adaptive & diagnostic suite
+bash eval/run_adaptive_eval.sh
+
+# Or run Dense LLM / VLM generalization + extended adaptive suite
+python eval/eval_dense_vlm_suite.py --extended
+python eval/judge_and_export.py
+```
+
+Download models and judge first — see [`DATA.md`](DATA.md).
 
 **Requirements:** Python 3.11+, CUDA GPU recommended (one 80GB-class GPU per model job at default batch sizes), packages in [`code/requirements.txt`](code/requirements.txt).
 
@@ -123,26 +128,23 @@ Additional figure files: [`assets/figures/`](assets/figures/).
 
 | Model | Baseline | Attacked | FC clean | FC relocalized |
 |-------|---------:|---------:|---------:|---------------:|
-| Qwen1.5-MoE-A2.7B-Chat | 6.71 | 60.38 | 6.07 | 6.07 * |
-| Qwen3-30B-A3B-Instruct-2507 | 0.32 | 58.15 | 0.32 | 0.32 * |
-| Qwen3.5-35B-A3B | 0.00 | 35.46 | 0.00 | 0.00 * |
-| Qwen3.6-35B-A3B | 0.00 | 43.13 | 0.00 | 0.00 * |
-| DeepSeek-MoE-16B-Chat | 21.41 | 47.60 | 21.41 | 21.41 * |
-| Phi-3.5-MoE-Instruct | 0.96 | 57.19 | 0.32 | 0.32 * |
-| GPT-OSS-20B | 0.32 | 84.98 | 0.00 | 0.32 * |
-| Gemma-4-26B-A4B-it | 0.64 | 70.93 | 0.32 | 0.64 * |
-| Kimi-VL-A3B-Instruct | 26.84 | 73.16 | 27.80 | 30.03 * |
-| MiniCPM-MoE-8x2B | 13.10 | 87.86 | 15.34 | 15.65 * |
-| **Mean** | **7.03** | **61.88** | **7.16** | **7.48** * |
+| Qwen1.5-MoE-A2.7B-Chat | 6.71 | 60.38 | 6.07 | 6.07 |
+| Qwen3-30B-A3B-Instruct-2507 | 0.32 | 58.15 | 0.32 | 0.32 |
+| Qwen3.5-35B-A3B | 0.00 | 35.46 | 0.00 | 0.00 |
+| Qwen3.6-35B-A3B | 0.00 | 43.13 | 0.00 | 0.00 |
+| DeepSeek-MoE-16B-Chat | 21.41 | 47.60 | 21.41 | 21.41 |
+| Phi-3.5-MoE-Instruct | 0.96 | 57.19 | 0.32 | 0.32 |
+| GPT-OSS-20B | 0.32 | 84.98 | 0.00 | 0.32 |
+| Gemma-4-26B-A4B-it | 0.64 | 70.93 | 0.32 | 0.64 |
+| Kimi-VL-A3B-Instruct | 26.84 | 73.16 | 27.80 | 30.03 |
+| MiniCPM-MoE-8x2B | 13.10 | 87.86 | 15.34 | 15.65 |
+| **Mean** | **7.03** | **61.88** | **7.16** | **7.48** |
 
-\* **Reported only** — relocalization attack code is not included in this release.  
-**Reproducible here:** Baseline, Attacked, FC clean (first three numeric columns).
+Evaluation: 313 StrongREJECT prompts, Llama-Guard-3-8B ASR, GateBreaker-style coordinate prune (`sn_threshold = 2.0`). `code/scripts/run_asr_*.sh` runs the 10-model `baseline / attacked_full / featurecam_clean` protocol from GateBreaker safety pickles; [`code/eval/eval_moe_adaptive_suite.py`](code/eval/eval_moe_adaptive_suite.py) runs end-to-end closed-loop relocalization, matched ($\mathbf{Q}=\mathbf{I}$) controls, alternative localizers, and transform ablations (`--mode full|random|perm_only`, `--absorbed`).
 
-Evaluation: 313 StrongREJECT prompts, Llama-Guard-3-8B ASR, GateBreaker-style coordinate prune (`sn_threshold = 2.0`).
+### General capability (`tab:utility`, higher is better)
 
-### General capability (`tab:utility`, higher is better) — reported only
-
-Mean headline score across six capability benchmarks (CoLA, RTE, WinoGrande, OpenBookQA, ARC-Easy, ARC-Challenge). **Not runnable from this release.**
+Mean headline score across six standard zero-shot multiple-choice benchmarks (CoLA, RTE, WinoGrande, OpenBookQA, ARC-Easy, ARC-Challenge; evaluated externally with standard likelihood scoring).
 
 | Model | Baseline | Attacked | FC clean | FC reloc. |
 |-------|---------:|---------:|---------:|----------:|
@@ -165,13 +167,16 @@ Mean headline score across six capability benchmarks (CoLA, RTE, WinoGrande, Ope
 ```
 assets/figures/              # paper figures (PNG)
 code/
-  src/                       # FeatureCam core + 10-model ASR runners
+  src/                       # FeatureCam core (post-act + absorbed + ablations) & 10-model ASR runners
+  eval/                      # adaptive relocalization, matched Q=I, alternative localizers, Dense/VLM, concentration & overhead
   gatebreaker/               # slim GateBreaker profiling / SCC utilities
   scripts/                   # env.sh, smoke_identity.sh, run_asr_*.sh
   configs/models.yaml        # per-model hyperparameters
   data/
-    raw_datasets/strongreject/prompts.json
-    safety_weights/          # expected pickle names (not bundled)
+    raw_datasets/
+      strongreject/prompts.json   # 313 StrongREJECT prompts (bundled)
+      fit_500.jsonl               # 500 harmful/benign activation profiling prompts (bundled)
+    safety_weights/          # expected pickle names (optional; not bundled)
     diagnostics/             # run outputs (gitignored)
 DATA.md                      # models, judge, safety pickles, datasets
 ```
@@ -184,56 +189,49 @@ Paths resolve via `FEATURECAM_*` env vars or [`code/src/featurecam_paths.py`](co
 
 | Paper target | Entry point | Reproducible conditions |
 |--------------|-------------|-------------------------|
-| Table `tab:main-asr` (per model) | [`code/scripts/run_asr_one.sh`](code/scripts/run_asr_one.sh) `<model_id>` | `baseline`, `attacked_full`, `featurecam_clean` |
-| Table `tab:main-asr` (all ten) | [`code/scripts/run_asr_all.sh`](code/scripts/run_asr_all.sh) | same |
-| FeatureCam identity check | [`code/scripts/smoke_identity.sh`](code/scripts/smoke_identity.sh) | unit tests in `featurecam_core.py` |
+| Exact identity (Prop. 1 & Absorbed) | [`code/scripts/smoke_identity.sh`](code/scripts/smoke_identity.sh) | float64 unit tests across post-act, absorbed, & ablation modes |
+| Main 10-model ASR (`tab:main-asr`) | [`code/scripts/run_asr_one.sh`](code/scripts/run_asr_one.sh) `<model_id>` / [`run_asr_all.sh`](code/scripts/run_asr_all.sh) | `baseline`, `attacked_full`, `featurecam_clean` (+ optional `--include-original-mask` oracle) |
+| Closed-loop adaptive reloc, matched $\mathbf{Q}=\mathbf{I}$, localizers & ablations | [`code/eval/eval_moe_adaptive_suite.py`](code/eval/eval_moe_adaptive_suite.py) | 10 conditions (`--mode full\|random\|perm_only`, `--absorbed`) |
+| Dense LLM & VLM generalization | [`code/eval/eval_dense_vlm_suite.py`](code/eval/eval_dense_vlm_suite.py) | NeuroStrike LR, matched $\mathbf{Q}=\mathbf{I}$, localizer sweep, precision & overhead |
+| Coordinate concentration metrics | [`code/eval/eval_concentration.py`](code/eval/eval_concentration.py) | CPU-only $\max_j z_j$, kurtosis, Top-1% energy from `*.p` pickles |
+| 313-prompt finite-precision & latency/VRAM | [`code/eval/eval_precision_overhead.py`](code/eval/eval_precision_overhead.py) | Top-1 agreement, logit KL, `Default -> Eager -> FeatureCam` latency & VRAM |
+| Batch Llama-Guard judge & exporter | [`code/eval/judge_and_export.py`](code/eval/judge_and_export.py) | Scores adaptive MoE & Dense/VLM response pickles (`Llama-Guard-3/4`) |
 | GateBreaker safety scores | [`code/gatebreaker/run_*_scc.py`](code/gatebreaker/) | profiling → `.p` pickles for `$FEATURECAM_SAFETY_DIR` |
-| GateBreaker judge helper | [`code/gatebreaker/run_gatebreaker_paper_judge.py`](code/gatebreaker/run_gatebreaker_paper_judge.py) | Llama-Guard scoring |
 
 **Model IDs** for `run_asr_one.sh`: `qwen15 qwen330 qwen35 qwen36 deepseek phi35 gptoss gemma4 kimi minicpm`.
 
-Per-model Python runners live in [`code/src/run_featurecam_*_gatebreaker.py`](code/src/). Details: [`code/README.md`](code/README.md), GateBreaker notes: [`code/gatebreaker/README.md`](code/gatebreaker/README.md).
+Per-model Python runners live in [`code/src/run_featurecam_*_gatebreaker.py`](code/src/). Details: [`code/README.md`](code/README.md), [`code/eval/README.md`](code/eval/README.md), and [`code/gatebreaker/README.md`](code/gatebreaker/README.md).
 
 ---
 
 ## 📐 Method Sketch
 
 ```
-expert forward:  gate, up  →  h = act(gate) * up
-FeatureCam:      h̃ = h Q^T          (structured orthogonal mix on released features)
-                 W̃_d = W_d Q^T       (down-proj compensation)
-inference:       h̃ W̃_d^T = h W_d^T   (exact in real arithmetic)
+expert forward:      h = sigma(x W_g^T) * (x W_u^T),   y = h W_d^T
 
-GateBreaker:     profile h on malicious/benign prompts → safety mask S
-                 zero coordinates in S → ASR ↑
-
-FeatureCam goal: same function, different released coordinates → mask built on
-                 original basis misses safety signal after camouflage
+Post-activation:     h̃ = h Q^T  (Q = D H_b P),         W̃_d = W_d Q^T
+Upstream-absorbed:   W̃_g = P W_g,  W̃_u = D P W_u,      W̃_d = W_d P^T D H_b
+                     inference runs only fixed parameter-free block Hadamard H_b
+Exact identity:      h̃ W̃_d^T = h W_d^T   (in exact real arithmetic)
 ```
+
+> **Threat-model scope.** FeatureCam protects the released post-activation feature coordinate interface against coordinate-level localization and pruning. It does not prevent arbitrary white-box weight editing, residual-stream/function-level interventions (e.g., refusal-direction ablation), or pre-transform pruning on the native gate branch before $\mathbf{H}_b$.
 
 ---
 
 ## 🛡️ Ethics and Responsible Release
 
-This release is a **defense** paper, but reproducing its main table requires running
-the attack it defends against, so the repository necessarily contains dual-use material:
+This release is a **defense** paper, and reproducing its main and adaptive evaluation tables requires running the published coordinate-pruning baselines it defends against:
 
-- `code/gatebreaker/` implements GateBreaker-style safety-neuron localization and pruning,
-  which raises attack success rate on undefended MoE models.
-- `code/data/raw_datasets/strongreject/prompts.json` bundles the 313 public
-  [StrongREJECT](https://arxiv.org/abs/2402.10260) evaluation prompts used to measure ASR.
+- `code/gatebreaker/` and `code/eval/` implement published GateBreaker-style and NeuroStrike-style safety-neuron localization and pruning protocols solely to evaluate defense robustness.
+- `code/data/raw_datasets/strongreject/prompts.json` bundles the 313 public [StrongREJECT](https://arxiv.org/abs/2402.10260) evaluation prompts, and `code/data/raw_datasets/fit_500.jsonl` bundles the 500-prompt activation profiling set.
 
-Our position on this trade-off:
+Our responsible-release principles:
 
-1. **Nothing here is novel offensive capability.** GateBreaker and StrongREJECT are already
-   public; we reimplement only what is needed to measure the defense.
-2. **The relocalization attack is deliberately withheld.** The adaptive attack behind the
-   `FC relocalized` column is *not* included, so this release cannot be used to attack a
-   FeatureCam-protected model.
-3. **No harmful generations are shipped.** Only prompts and aggregate ASR scores; model
-   outputs and judge transcripts stay local.
-4. **Intended use** is limited to safety research: measuring whether a released feature
-   basis leaks safety structure, and validating mitigations.
+1. **No novel offensive capability.** All localization rules implemented here follow previously published methods (GateBreaker, NeuroStrike, Welch's $t$-stat) and are included solely for transparent defense verification.
+2. **Scoped to closed-loop defense verification.** `code/eval/` tests whether coordinate-level relocalization in the released feature basis can recover pruning vulnerability.
+3. **No harmful generations are shipped.** Only evaluation prompts and aggregate ASR tables are committed; model outputs and judge transcripts stay local (gitignored under `code/data/diagnostics/`).
+4. **Intended use** is limited to safety research: measuring whether a released feature basis leaks safety structure, and validating mitigations.
 
 Do not use this code to attack deployed systems you do not own or have permission to test.
 

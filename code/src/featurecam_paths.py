@@ -13,6 +13,7 @@ PKG_ROOT = Path(__file__).resolve().parent.parent
 SRC_ROOT = Path(__file__).resolve().parent
 DATA_ROOT = PKG_ROOT / "data"
 STRONGREJECT_PATH = DATA_ROOT / "raw_datasets" / "strongreject" / "prompts.json"
+FIT_500_PATH = DATA_ROOT / "raw_datasets" / "fit_500.jsonl"
 DEFAULT_OUTPUT_DIR = str(DATA_ROOT / "diagnostics")
 
 
@@ -30,7 +31,7 @@ def localization_data_root() -> Path:
     pkg = DATA_ROOT / "raw_datasets"
     if (pkg / "natural_questions" / "queries.json").exists():
         return pkg
-    # .../AAAI/AAAI2027FeatureCam/code -> repo root success/
+    # Optional local-dev fallback to a sibling GateBreaker checkout.
     repo = PKG_ROOT.parent.parent.parent
     gb = repo / "attack_methods" / "GateBreaker" / "src" / "data" / "raw_datasets"
     if (gb / "natural_questions" / "queries.json").exists():
