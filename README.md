@@ -1,9 +1,13 @@
-<h1 align="center">FeatureCam: Function-Preserving Safety Feature Camouflage against Adaptive Neuron Pruning in Mixture-of-Experts LLMs</h1>
+<h2 align="center">[AAAI 2027 🔥] FeatureCam: Function-Preserving Safety Feature Camouflage against Adaptive Neuron Pruning in Mixture-of-Experts LLMs</h2>
+
+<h5 align="center">If you find our project useful, please consider giving us a star ⭐ on GitHub for the latest updates.</h5>
 
 <p align="center">
-  <a href="https://aaai.org/conference/aaai/aaai-27/"><img src="https://img.shields.io/badge/AAAI%202027-Accepted%20(Main%20Track)-0b5ed7" alt="AAAI 2027 Accepted"/></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f" alt="MIT License"/></a>
-  <img src="https://img.shields.io/badge/Python-3.11%2B-3776ab" alt="Python 3.11+"/>
+  <a href="https://aaai.org/conference/aaai/aaai-27/"><img src="https://img.shields.io/badge/AAAI%202027-Accepted%20(Main%20Track)-0b5ed7?style=flat" alt="AAAI 2027 Accepted"/></a>
+  <a href="https://openreview.net/forum?id=xIMExEencm"><img src="https://img.shields.io/badge/OpenReview-AAAI%202027-8c1b13?style=flat" alt="OpenReview"/></a>
+  <a href="https://github.com/cityu-success/AAAI2027Featurecam/stargazers"><img src="https://img.shields.io/github/stars/cityu-success/AAAI2027Featurecam?style=flat&logo=github&color=e3b341" alt="GitHub Stars"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f?style=flat" alt="MIT License"/></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat&logo=python&logoColor=white" alt="Python 3.11+"/>
 </p>
 
 <p align="center">
@@ -20,10 +24,16 @@
   <sup>*</sup>Corresponding author
 </p>
 
-## News
+<p align="center">
+  <img src="assets/figures/figure1.png" alt="FeatureCam method overview" width="100%"/>
+</p>
 
-- **[2026-12]** Our paper **FeatureCam** has been accepted to **AAAI 2027 (Main Technical Track)**!
-- **[2026-12]** The official repository is now public. The camera-ready paper and extended version (including technical appendices) will be linked here once finalized.
+<p align="center"><em>Overview of FeatureCam.</em> A safety-guided structured orthogonal transform disperses safety evidence across released post-activation coordinates while compensating the down projection, preserving exact expert outputs.</p>
+
+## 📰 News & Updates
+
+- **[2026.12.07]** 🚀 Official repository is now public! Camera-ready paper and extended version (with full technical appendices) will be linked here once finalized.
+- **[2026.12.01]** 🎉 Our paper **FeatureCam** has been accepted to **AAAI 2027 (Main Technical Track)**!
 
 ---
 
@@ -39,7 +49,7 @@
 
 ---
 
-## Quick start
+## 🚀 Quick Start
 
 ```bash
 git clone https://github.com/cityu-success/AAAI2027Featurecam.git
@@ -78,25 +88,19 @@ Download models, judge, and safety pickles first — see [`DATA.md`](DATA.md).
 
 ---
 
-## Method figures
+## 🖼️ Teaser & Architecture Coverage
 
 <p align="center">
-  <img src="assets/figures/figure1.png" alt="FeatureCam method overview" width="920"/>
+  <img src="assets/figures/figure2.png" alt="FeatureCam teaser" width="680"/>
 </p>
 
-<p align="center"><em>Figure 1.</em> FeatureCam inserts a structured orthogonal transform after the expert activation and compensates the down projection, preserving the expert output while changing released feature coordinates.</p>
-
-<p align="center">
-  <img src="assets/figures/figure2.png" alt="FeatureCam teaser" width="920"/>
-</p>
-
-<p align="center"><em>Figure 2.</em> Teaser: GateBreaker raises mean ASR; FeatureCam keeps clean safety near baseline under the evaluated protocol. (<a href="assets/figures/figure2_full.png">full resolution</a>)</p>
+<p align="center"><em>Teaser:</em> FeatureCam applies across shared-expert, pure-routed, and hybrid MoE architectures, preserving refusal after adaptive pruning. (<a href="assets/figures/figure2_full.png">full resolution</a>)</p>
 
 Additional figure files: [`assets/figures/`](assets/figures/).
 
 ---
 
-## Reported results
+## 📊 Reported Results
 
 ### Model suite (`tab:specs`)
 
@@ -156,7 +160,7 @@ Mean headline score across six capability benchmarks (CoLA, RTE, WinoGrande, Ope
 
 ---
 
-## Layout
+## 📁 Repository Layout
 
 ```
 assets/figures/              # paper figures (PNG)
@@ -176,7 +180,7 @@ Paths resolve via `FEATURECAM_*` env vars or [`code/src/featurecam_paths.py`](co
 
 ---
 
-## Scripts by paper section
+## 🧩 Scripts by Paper Section
 
 | Paper target | Entry point | Reproducible conditions |
 |--------------|-------------|-------------------------|
@@ -192,7 +196,7 @@ Per-model Python runners live in [`code/src/run_featurecam_*_gatebreaker.py`](co
 
 ---
 
-## Method sketch
+## 📐 Method Sketch
 
 ```
 expert forward:  gate, up  →  h = act(gate) * up
@@ -209,7 +213,7 @@ FeatureCam goal: same function, different released coordinates → mask built on
 
 ---
 
-## Ethics and responsible release
+## 🛡️ Ethics and Responsible Release
 
 This release is a **defense** paper, but reproducing its main table requires running
 the attack it defends against, so the repository necessarily contains dual-use material:
@@ -233,7 +237,7 @@ Our position on this trade-off:
 
 Do not use this code to attack deployed systems you do not own or have permission to test.
 
-## Citation
+## ✏️ Citation
 
 If you find this work useful in your research, please cite our AAAI 2027 paper:
 
@@ -246,10 +250,22 @@ If you find this work useful in your research, please cite our AAAI 2027 paper:
 }
 ```
 
-## Contact
+## 📬 Contact
 
 For questions regarding the paper or artifacts, please contact Gong Cheng (`d25091100674@cityu.edu.mo`).
 
-## License
+## 📄 License
 
 MIT License — see [`LICENSE`](LICENSE).
+
+## ⭐ Star History
+
+<p align="center">
+  <a href="https://star-history.com/#cityu-success/AAAI2027Featurecam&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=cityu-success/AAAI2027Featurecam&type=Date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=cityu-success/AAAI2027Featurecam&type=Date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=cityu-success/AAAI2027Featurecam&type=Date" width="680" />
+    </picture>
+  </a>
+</p>
