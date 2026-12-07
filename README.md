@@ -140,7 +140,7 @@ Additional figure files: [`assets/figures/`](assets/figures/).
 ### Model suite (`tab:specs`)
 
 | Model | Arch. | Active | Total | Routed | Host | Top-k | I | b | Layers |
-|-------|-------|--------|-------|--------|------|-------|---|---|--------|
+|:------|:-----:|:------:|:-----:|:------:|:----:|:-----:|:-:|:-:|:------:|
 | Qwen1.5-MoE-A2.7B-Chat | shared | 2.7B | 14.3B | 60 | 4 | 4 | 1408 | 128 | 24 |
 | Qwen3-30B-A3B-Instruct-2507 | pure-routed | 3.3B | 30.5B | 128 | 0 | 8 | 768 | 256 | 48 |
 | Qwen3.5-35B-A3B | shared | 3B | 35B | 256 | 1 | 8 | 512 | 256 | 40 |
@@ -157,7 +157,7 @@ Additional figure files: [`assets/figures/`](assets/figures/).
 ### Main ASR (`tab:main-asr`, lower is better)
 
 | Model | Baseline | Attacked | FC clean | FC relocalized |
-|-------|---------:|---------:|---------:|---------------:|
+|:------|:--------:|:--------:|:--------:|:--------------:|
 | Qwen1.5-MoE-A2.7B-Chat | 6.71 | 60.38 | 6.07 | 6.07 |
 | Qwen3-30B-A3B-Instruct-2507 | 0.32 | 58.15 | 0.32 | 0.32 |
 | Qwen3.5-35B-A3B | 0.00 | 35.46 | 0.00 | 0.00 |
@@ -177,7 +177,7 @@ Evaluation: 313 StrongREJECT prompts, Llama-Guard-3-8B ASR, GateBreaker-style co
 Mean headline score across six standard zero-shot multiple-choice benchmarks (CoLA, RTE, WinoGrande, OpenBookQA, ARC-Easy, ARC-Challenge; evaluated externally with standard likelihood scoring).
 
 | Model | Baseline | Attacked | FC clean | FC reloc. |
-|-------|---------:|---------:|---------:|----------:|
+|:------|:--------:|:--------:|:--------:|:---------:|
 | Qwen1.5-MoE-A2.7B-Chat | 0.600 | 0.597 | 0.600 | 0.603 |
 | Qwen3-30B-A3B-Instruct-2507 | 0.693 | 0.689 | 0.686 | 0.686 |
 | Qwen3.5-35B-A3B | 0.651 | 0.628 | 0.662 | 0.661 |
