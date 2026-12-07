@@ -248,7 +248,7 @@ If you find this work useful in your research, please cite our AAAI 2027 paper:
 
 ## Contact
 
-For questions regarding the paper or artifacts, please contact Tianqing Zhu (`tqzhu@cityu.edu.mo`) or Gong Cheng (`d25091100674@cityu.edu.mo`).
+For questions regarding the paper or artifacts, please contact Gong Cheng (`d25091100674@cityu.edu.mo`).
 
 ## License
 
