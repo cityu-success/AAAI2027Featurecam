@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://aaai.org/conference/aaai/aaai-27/"><img src="https://img.shields.io/badge/AAAI%202027-Accepted%20(Main%20Track)-0b5ed7?style=flat" alt="AAAI 2027 Accepted"/></a>
   <a href="https://openreview.net/forum?id=xIMExEencm"><img src="https://img.shields.io/badge/OpenReview-AAAI%202027-8c1b13?style=flat" alt="OpenReview"/></a>
-  <a href="https://github.com/cityu-success/AAAI2027Featurecam/stargazers"><img src="https://img.shields.io/github/stars/cityu-success/AAAI2027Featurecam?style=flat&logo=github&color=e3b341" alt="GitHub Stars"/></a>
+  <a href="https://github.com/cityu-success/FeatureCam/stargazers"><img src="https://img.shields.io/github/stars/cityu-success/FeatureCam?style=flat&logo=github&color=e3b341" alt="GitHub Stars"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f?style=flat" alt="MIT License"/></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat&logo=python&logoColor=white" alt="Python 3.11+"/>
 </p>
@@ -52,8 +52,8 @@
 ## 🚀 Quick Start
 
 ```bash
-git clone https://github.com/cityu-success/AAAI2027Featurecam.git
-cd AAAI2027Featurecam/code
+git clone https://github.com/cityu-success/FeatureCam.git
+cd FeatureCam/code
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
@@ -261,11 +261,11 @@ MIT License — see [`LICENSE`](LICENSE).
 ## ⭐ Star History
 
 <p align="center">
-  <a href="https://star-history.com/#cityu-success/AAAI2027Featurecam&Date">
+  <a href="https://star-history.com/#cityu-success/FeatureCam&Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=cityu-success/AAAI2027Featurecam&type=Date&theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=cityu-success/AAAI2027Featurecam&type=Date" />
-      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=cityu-success/AAAI2027Featurecam&type=Date" width="680" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=cityu-success/FeatureCam&type=Date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=cityu-success/FeatureCam&type=Date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=cityu-success/FeatureCam&type=Date" width="680" />
     </picture>
   </a>
 </p>
