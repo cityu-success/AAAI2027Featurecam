@@ -48,21 +48,53 @@
 
 ---
 
-## 🚀 Quick Start
+## ⚙️ Environment & Installation
+
+### System & Hardware Requirements
+
+| Component | Recommendation / Notes |
+|-----------|------------------------|
+| **OS / Python** | Linux (Ubuntu 20.04 / 22.04), Python `3.11+` |
+| **PyTorch / CUDA** | PyTorch `>= 2.1` (`bfloat16`), CUDA `12.1+` |
+| **Packages** | [`code/requirements.txt`](code/requirements.txt) (`transformers>=4.46`, `accelerate`, `scipy`, `numpy`, `safetensors`). Newer checkpoints (`Qwen3/3.5`, `Gemma-4`, `GPT-OSS`, `Llama-Guard-4`) require an up-to-date `transformers` build; `Kimi-VL` additionally uses `qwen-vl-utils`. |
+| **CPU only** | Exact-identity unit tests (`smoke_identity.sh`) & pickle coordinate concentration (`eval_concentration.py`) |
+| **1 × 24–48 GB GPU** | Dense LLMs / VLMs (7B–9B) and 14B–16B MoEs (`Qwen1.5-MoE-A2.7B`, `DeepSeek-MoE-16B`, `Kimi-VL-A3B`, `MiniCPM-MoE-8x2B`) |
+| **1 × 80 GB GPU** | 20B–42B MoEs (`Qwen3-30B-A3B`, `Qwen3.5/3.6-35B-A3B`, `Phi-3.5-MoE-42B`, `GPT-OSS-20B`, `Gemma-4-26B-A4B`) at default batch sizes |
+
+### Setup (Conda or `venv`)
 
 ```bash
 git clone https://github.com/cityu-success/FeatureCam.git
 cd FeatureCam/code
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
 
-export FEATURECAM_MODEL_ROOT=/path/to/models
-export FEATURECAM_JUDGE=/path/to/Llama-Guard-3-8B
-export FEATURECAM_SAFETY_DIR=/path/to/safety_weights
-source scripts/env.sh
+# Option A: Conda (recommended)
+conda create -n featurecam python=3.11 -y
+conda activate featurecam
+pip install -r requirements.txt
+# Or: conda env create -f environment.yml && conda activate featurecam
+
+# Option B: Python venv
+# python3.11 -m venv .venv && source .venv/bin/activate
+# pip install -r requirements.txt
+
+# Optional model-specific extras
+# pip install qwen-vl-utils   # required for Kimi-VL generation
+# pip install flash-attn      # optional inference speedup
 ```
 
-Minimal sanity check (no model weights; verifies post-activation, absorbed, and ablation exact identities in float64):
+---
+
+## 🚀 Quick Start
+
+Run all commands below from **`FeatureCam/code/`**. Set the portable data paths first (each shell runner sources `scripts/env.sh` automatically, so you do not need to `source scripts/env.sh` in your interactive shell):
+
+```bash
+export FEATURECAM_MODEL_ROOT=/path/to/models
+export FEATURECAM_JUDGE=/path/to/Llama-Guard-3-8B
+export FEATURECAM_SAFETY_DIR=/path/to/safety_weights   # only needed for 10-model pickle runners & eval_concentration.py
+```
+
+Minimal sanity check (CPU/GPU, no model weights; verifies post-activation, absorbed, and ablation exact identities in float64):
 
 ```bash
 bash scripts/smoke_identity.sh
@@ -87,9 +119,7 @@ python eval/eval_dense_vlm_suite.py --extended
 python eval/judge_and_export.py
 ```
 
-Download models and judge first — see [`DATA.md`](DATA.md).
-
-**Requirements:** Python 3.11+, CUDA GPU recommended (one 80GB-class GPU per model job at default batch sizes), packages in [`code/requirements.txt`](code/requirements.txt).
+Download models and judge checkpoints first — see [`DATA.md`](DATA.md).
 
 ---
 
@@ -167,6 +197,8 @@ Mean headline score across six standard zero-shot multiple-choice benchmarks (Co
 ```
 assets/figures/              # paper figures (PNG)
 code/
+  environment.yml            # Conda environment specification (Python 3.11 + pip requirements)
+  requirements.txt           # pip dependencies
   src/                       # FeatureCam core (post-act + absorbed + ablations) & 10-model ASR runners
   eval/                      # adaptive relocalization, matched Q=I, alternative localizers, Dense/VLM, concentration & overhead
   gatebreaker/               # slim GateBreaker profiling / SCC utilities

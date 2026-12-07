@@ -20,6 +20,7 @@ This package provides the complete FeatureCam implementation and evaluation suit
 code/
   README.md
   LICENSE
+  environment.yml              # Conda environment (Python 3.11)
   requirements.txt
   configs/models.yaml          # per-model hyperparameters
   scripts/
@@ -53,14 +54,19 @@ code/
 
 ## Environment
 
+Run all commands below from `code/` (each shell script in `scripts/` and `eval/` sources `scripts/env.sh` automatically, so do not manually `source scripts/env.sh` in an interactive shell before invoking relative paths):
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
+# Option A: Conda
+conda create -n featurecam python=3.11 -y && conda activate featurecam
 pip install -r requirements.txt
+
+# Option B: venv
+# python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 
 export FEATURECAM_MODEL_ROOT=/path/to/models
 export FEATURECAM_JUDGE=/path/to/Llama-Guard-3-8B
 export FEATURECAM_SAFETY_DIR=/path/to/safety_weights
-source scripts/env.sh
 ```
 
 | Role | Folder under `$FEATURECAM_MODEL_ROOT` | Example HF id |

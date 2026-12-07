@@ -9,8 +9,9 @@ export FEATURECAM_MODEL_ROOT=$FEATURECAM_ROOT/models
 export FEATURECAM_JUDGE=$FEATURECAM_MODEL_ROOT/Llama-Guard-3-8B
 export FEATURECAM_SAFETY_DIR=$FEATURECAM_ROOT/data/safety_weights
 mkdir -p "$FEATURECAM_MODEL_ROOT" "$FEATURECAM_SAFETY_DIR" "$FEATURECAM_ROOT/data/diagnostics"
-source scripts/env.sh
 ```
+
+*(Each wrapper under `scripts/` and `eval/` sources `scripts/env.sh` automatically, so stay in `code/` when invoking them.)*
 
 ## Models (HuggingFace)
 
