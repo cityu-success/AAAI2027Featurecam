@@ -1,4 +1,4 @@
-# FeatureCam — Reproducibility Code (Anonymous)
+# FeatureCam — Reproducibility Code
 
 Training-free safety-neuron camouflage for Mixture-of-Experts (MoE) LLMs.
 
@@ -11,8 +11,7 @@ protocol for three conditions:
 
 Relocalization attacks, transform ablations, and capability benchmarks are **reported in the paper only** (see repo-root [`../README.md`](../README.md)).
 
-> **Anonymity.** No author names, emails, affiliations, or home-directory paths.
-> Configure models via environment variables below.
+> **Portable paths.** Configure model, judge, and safety-score locations via the environment variables below rather than hard-coded paths.
 
 **Data setup:** [`../DATA.md`](../DATA.md) (models, judge, safety pickles).
 
@@ -24,7 +23,6 @@ Relocalization attacks, transform ablations, and capability benchmarks are **rep
 code/
   README.md
   LICENSE
-  ANONYMITY.md
   requirements.txt
   configs/models.yaml          # per-model hyperparameters
   scripts/
@@ -34,7 +32,7 @@ code/
     run_asr_all.sh             # ASR for all ten models
   src/
     featurecam_core.py         # transform + identity tests
-    featurecam_paths.py        # anonymous path helpers
+    featurecam_paths.py        # portable path helpers
     util_model.py / util.py
     run_featurecam_*_gatebreaker.py   # 10-model ASR runners
   gatebreaker/                 # slim attack-side utilities
@@ -133,4 +131,4 @@ See [`gatebreaker/README.md`](gatebreaker/README.md) for slim attack-side script
 
 ## License
 
-Anonymous review license — see `LICENSE`.
+MIT License — see [`LICENSE`](LICENSE).

@@ -72,13 +72,13 @@ Each file is a `dict[str, float32 array]` of GateBreaker-style per-neuron scores
 
 ### How to obtain
 
-1. **Anonymous review artifact (recommended).** Reviewers receive a separate supplementary archive `featurecam_safety_scores.zip` (~160MB) with exactly these filenames. Unpack into the safety directory:
+1. **Recompute with bundled GateBreaker utilities (recommended).** Run the SCC / profiling scripts under [`code/gatebreaker/`](code/gatebreaker/) for the target model, then export pickles matching the names above. Scoring follows the GateBreaker localization protocol cited in the paper (`sn_threshold = 2.0`; score = mean malicious activation − mean benign activation, max-pooled pre-activation rows). Architecture-specific key layouts are documented in each ASR runner header under [`code/src/`](code/src/).
+
+2. **Precomputed archive (if available).** If you have obtained `featurecam_safety_scores.zip` (~160MB), unpack it directly into the safety directory:
 
    ```bash
    unzip featurecam_safety_scores.zip -d "$FEATURECAM_SAFETY_DIR"
    ```
-
-2. **Recompute with bundled GateBreaker utilities.** Run the SCC / profiling scripts under [`code/gatebreaker/`](code/gatebreaker/) for the target model, then export pickles matching the names above. Scoring follows the GateBreaker localization protocol cited in the paper (`sn_threshold = 2.0`; score = mean malicious activation − mean benign activation, max-pooled pre-activation rows). Architecture-specific key layouts are documented in each ASR runner header under [`code/src/`](code/src/).
 
 ## StrongREJECT prompts (bundled)
 

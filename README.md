@@ -1,12 +1,37 @@
-# FeatureCam
+<h1 align="center">FeatureCam: Function-Preserving Safety Feature Camouflage against Adaptive Neuron Pruning in Mixture-of-Experts LLMs</h1>
 
-> Anonymous code for our AAAI 2027 submission.
+<p align="center">
+  <a href="https://aaai.org/conference/aaai/aaai-27/"><img src="https://img.shields.io/badge/AAAI%202027-Accepted%20(Main%20Track)-0b5ed7" alt="AAAI 2027 Accepted"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f" alt="MIT License"/></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776ab" alt="Python 3.11+"/>
+</p>
+
+<p align="center">
+  <strong>Gong Cheng</strong><sup>1</sup>,
+  <strong>Minfeng Qi</strong><sup>1</sup>,
+  <strong>Tianqing Zhu</strong><sup>1*</sup>,
+  <strong>Xi Luo</strong><sup>2</sup>
+</p>
+
+<p align="center">
+  <sup>1</sup>Faculty of Data Science, City University of Macau, Macau, China<br/>
+  <sup>2</sup>Cyberspace Institute of Advanced Technology, Guangzhou University, Guangzhou, China<br/>
+  <code>{d25091100674, mfqi, tqzhu}@cityu.edu.mo</code> &nbsp;&middot;&nbsp; <code>xluo@gzhu.edu.cn</code><br/>
+  <sup>*</sup>Corresponding author
+</p>
+
+## News
+
+- **[2026-12]** Our paper **FeatureCam** has been accepted to **AAAI 2027 (Main Technical Track)**!
+- **[2026-12]** The official repository is now public. The camera-ready paper and extended version (including technical appendices) will be linked here once finalized.
+
+---
 
 **One-line summary.** GateBreaker-style attacks localize MoE safety neurons in the **released post-activation feature basis** and prune them, sharply raising attack success rate (ASR). **FeatureCam** applies a training-free, function-preserving structured orthogonal transform after the expert activation and compensates the down projection, so normal inference is unchanged while a localizer sees different coordinates.
 
 | What this repo is | What it is not |
 |-------------------|----------------|
-| Ten-model ASR runners + slim GateBreaker utilities | LaTeX paper sources or author identity |
+| Ten-model ASR runners + slim GateBreaker utilities | LaTeX paper sources |
 | Paper figures + reported main tables | Model weights, safety-score pickles (~160MB), or HF checkpoints |
 | Reproducible **Baseline / Attacked / FeatureCam clean** | Relocalization attack code, transform ablations, or capability eval scripts |
 
@@ -17,7 +42,7 @@
 ## Quick start
 
 ```bash
-git clone <ANONYMOUS_REPO_URL>
+git clone https://github.com/cityu-success/AAAI2027Featurecam.git
 cd AAAI2027Featurecam/code
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -87,6 +112,8 @@ Additional figure files: [`assets/figures/`](assets/figures/).
 | Gemma-4-26B-A4B-it | hybrid | 4B | 26B | 128 | dense | 8 | 704 | 64 | 30 |
 | Kimi-VL-A3B-Instruct | shared | 3B | 16B | 64 | 2 | 6 | 1408 | 256 | 26 |
 | MiniCPM-MoE-8x2B | pure-routed | 4B | 13.6B | 8 | 0 | 2 | 5760 | 128 | 40 |
+
+*Note:* `b` is the target block-size upper bound; for each expert/module with intermediate width `I`, the runner selects the largest power-of-two divisor of `I` not exceeding `b` (e.g., `128` for routed `I=1408` and `256` for shared `I=2816` on DeepSeek/Kimi).
 
 ### Main ASR (`tab:main-asr`, lower is better)
 
@@ -206,16 +233,23 @@ Our position on this trade-off:
 
 Do not use this code to attack deployed systems you do not own or have permission to test.
 
-## Anonymity
-
-- No author names, affiliations, or host-specific paths in this release.
-- Replace `<ANONYMOUS_REPO_URL>` with the review URL you were given.
-- See [`code/ANONYMITY.md`](code/ANONYMITY.md) before uploading or sharing logs.
-
 ## Citation
 
-Anonymous for review. Cite the AAAI 2027 paper once the camera-ready version is available.
+If you find this work useful in your research, please cite our AAAI 2027 paper:
+
+```bibtex
+@inproceedings{cheng2027featurecam,
+  title     = {FeatureCam: Function-Preserving Safety Feature Camouflage against Adaptive Neuron Pruning in Mixture-of-Experts LLMs},
+  author    = {Cheng, Gong and Qi, Minfeng and Zhu, Tianqing and Luo, Xi},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
+  year      = {2027}
+}
+```
+
+## Contact
+
+For questions regarding the paper or artifacts, please contact Tianqing Zhu (`tqzhu@cityu.edu.mo`) or Gong Cheng (`d25091100674@cityu.edu.mo`).
 
 ## License
 
-See [`LICENSE`](LICENSE).
+MIT License — see [`LICENSE`](LICENSE).

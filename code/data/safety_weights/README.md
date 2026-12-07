@@ -26,9 +26,9 @@ Full download / recompute instructions: [`DATA.md`](../../../DATA.md).
 
 ## How to obtain
 
-1. **Author-provided artifact (anonymous review).** Unpack `featurecam_safety_scores.zip` (~160MB) into this directory (see [`DATA.md`](../../../DATA.md)).
+1. **Recompute (recommended).** Use the GateBreaker utilities in [`../../gatebreaker/`](../../gatebreaker/) (`run_*_scc.py`, etc.) following the scoring definition in the paper (`sn_threshold = 2.0`). Architecture-specific tensor key layouts are documented in the corresponding ASR runner under [`../../src/`](../../src/).
 
-2. **Recompute.** Use the GateBreaker utilities in [`../../gatebreaker/`](../../gatebreaker/) (`run_*_scc.py`, etc.) following the scoring definition in the paper (`sn_threshold = 2.0`). Architecture-specific tensor key layouts are documented in the corresponding ASR runner under [`../../src/`](../../src/).
+2. **Precomputed archive (if available).** If you have obtained `featurecam_safety_scores.zip` (~160MB), unpack it into this directory (see [`DATA.md`](../../../DATA.md)).
 
 ## Environment override
 

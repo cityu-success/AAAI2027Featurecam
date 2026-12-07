@@ -1,4 +1,4 @@
-"""Anonymous path helpers for the FeatureCam reproducibility package.
+"""Portable path helpers for the FeatureCam reproducibility package.
 
 Machine-specific locations come from environment variables or package-relative
 paths. Do not hard-code usernames or absolute home directories.

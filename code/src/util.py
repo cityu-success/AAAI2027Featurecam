@@ -1,4 +1,4 @@
-"""Minimal utilities for FeatureCam runners (anonymous release)."""
+"""Minimal utilities for FeatureCam runners."""
 from __future__ import annotations
 
 from typing import Iterable, Iterator, List, Sequence, TypeVar
