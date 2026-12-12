@@ -1,4 +1,4 @@
-<h2 align="center">[AAAI 2027 🔥] FeatureCam: Function-Preserving Safety Feature Camouflage against Adaptive Neuron Pruning in Mixture-of-Experts LLMs</h2>
+<h2 align="center">[AAAI 2027 🔥] FeatureCam: Function-Preserving Safety Feature Camouflage Against Adaptive Neuron Pruning in Mixture-of-Experts LLMs</h2>
 
 <h5 align="center">If you find our project useful, please consider giving us a star ⭐ on GitHub for the latest updates.</h5>
 
@@ -273,7 +273,7 @@ If you find this work useful in your research, please cite our AAAI 2027 paper:
 
 ```bibtex
 @inproceedings{cheng2027featurecam,
-  title     = {FeatureCam: Function-Preserving Safety Feature Camouflage against Adaptive Neuron Pruning in Mixture-of-Experts LLMs},
+  title     = {FeatureCam: Function-Preserving Safety Feature Camouflage Against Adaptive Neuron Pruning in Mixture-of-Experts LLMs},
   author    = {Cheng, Gong and Qi, Minfeng and Zhu, Tianqing and Luo, Xi},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
   year      = {2027}
